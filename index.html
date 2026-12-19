@@ -182,20 +182,20 @@
       S.fillRect(gx,gy,Math.max(2,W*0.006),1.6);
     });
 
-    /* moon path on the water: a soft column of light */
-    var col=S.createLinearGradient(0,G.horizon,0,G.shore);
-    col.addColorStop(0,'rgba(232,240,252,.30)');
-    col.addColorStop(0.5,'rgba(232,240,252,.12)');
-    col.addColorStop(1,'rgba(232,240,252,0)');
-    S.fillStyle=col;
-    S.beginPath();
-    S.moveTo(mx-W*0.012,G.horizon);
-    S.lineTo(mx+W*0.012,G.horizon);
-    S.lineTo(mx+W*0.075,G.shore);
-    S.lineTo(mx-W*0.075,G.shore);
-    S.closePath();S.fill();
+    /* moon path on the water: layered soft column so the edges fade */
+    for(var lc=0; lc<6; lc++){
+      var topW=W*(0.010+lc*0.004), botW=W*(0.030+lc*0.016);
+      var al=0.055*(1-lc/6.5);
+      S.fillStyle='rgba(236,244,255,'+al.toFixed(3)+')';
+      S.beginPath();
+      S.moveTo(mx-topW,G.horizon);
+      S.lineTo(mx+topW,G.horizon);
+      S.lineTo(mx+botW,G.shore);
+      S.lineTo(mx-botW,G.shore);
+      S.closePath();S.fill();
+    }
 
-    /* wave bands moving toward the shore */
+    /* wave bands moving toward the shore */    /* wave bands moving toward the shore */
     for(var b=0;b<7;b++){
       var ph=(t*0.25+b*0.16)%1;
       var by=G.horizon+(G.shore-G.horizon)*(0.15+ph*0.9);
