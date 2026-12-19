@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — رمل | شاطئ بالليل</title>
+<meta name="description" content="شاطئ بالليل: ترسم على الرمل بإيدك والموج بيمسح. مشروع تفاعلي من Amer Karim.">
+<style>
+  :root{--ink:#f5efe3;--dim:#b8b1a2;--gold:#e7c47f;--line:#2a2f36}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#06080b;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(6,8,11,.85);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.4px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:0}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+  nav button:hover{color:var(--ink);border-color:var(--line)}
+  nav button.on{background:var(--gold);color:#1b1608;font-weight:700}
+  main{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .35s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,3.4vw,26px);margin:26px 0 8px}
+  p.lead{color:var(--dim);margin:0 0 16px;max-width:64ch}
+  .muted{color:var(--dim);font-size:14px}
+  .stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid #2a3038;box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  #scene{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+  .hud{position:absolute;inset-inline-start:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(6,8,11,.72);border:1px solid #333a43;padding:4px 10px;border-radius:999px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:#1d232a;border:1px solid #39424c;color:var(--ink);padding:9px 15px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+  button.act:hover{border-color:var(--gold);color:#fff}
+  button.act.primary{background:var(--gold);color:#1b1608;border-color:var(--gold);font-weight:700}
+  button.act:disabled{opacity:.45;cursor:not-allowed}
+  .list{list-style:none;padding:0;margin:12px 0 0}
+  .list li{border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:12px;align-items:baseline}
+  .list .t{color:var(--dim);font-size:12px;min-width:58px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#0f1317}
+  .card h3{margin:0 0 6px;font-size:15px;color:var(--gold)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--dim);font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:#efe6d6;color:#191d22;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1;transform:none}
+  @media (max-width:560px){header.top{padding:10px 12px}nav button{padding:5px 9px;font-size:12px}main{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Eng Amer Karim<small>رمل · شاطئ بالليل</small></div>
+  <nav>
+    <button data-go="s-sand" class="on">الرمل</button>
+    <button data-go="s-sea">البحر</button>
+    <button data-go="s-log">السجل</button>
+    <button data-go="s-about">عن الموقع</button>
+  </nav>
+</header>
+<main>
+  <section id="s-sand" class="on">
+    <h1>رمل</h1>
+    <p class="lead">شاطئ في نص الليل، قمر على البحر، وموج بييجي كل شوية. ارسم بإيدك على الرمل — كل خط بيتسجل، والموج بيمسحه بالراحة زي ما بيمسح أي حاجة مكتوبة على الشط.</p>
+    <div class="stage">
+      <canvas id="scene" width="1040" height="520" aria-label="شاطئ بالليل والقمر والبحر"></canvas>
+      <div class="hud">
+        <span id="hudStrokes">خطوط على الرمل: 0</span>
+        <span id="hudErased">اتمسح: 0</span>
+        <span id="hudWave">الموجة: 1</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="act primary" id="btnWash">خلّي الموجة تيجي</button>
+      <button class="act" id="btnClear">امسح الرمل</button>
+      <button class="act" id="btnSound">شغّل الصوت</button>
+    </div>
+    <p class="muted" id="hint">اسحب على الرمل (تحت خط الموج) ترسم خط. كل موجة بتمسح شوية من كل خط، ولما خط يخلص بيتشال من العدّاد.</p>
+  </section>
+  <section id="s-sea">
+    <h1>البحر</h1>
+    <p class="lead">البحر في نص الليل مش هادي زي ما الناس فاكرة. فيه صوت مستمر، ونور القمر بيتكسر على المية ويطلع سكة.</p>
+    <div class="cards">
+      <div class="card"><h3>الموج</h3><p>كل موجة بتوصل الشط وترجع. اللي بتسيبه على الرمل بيمسحه اللي بعدها.</p></div>
+      <div class="card"><h3>القمر</h3><p>نور القمر على المية بيعمل خط طويل بيتحرك. في الليل ده اللي بيقوله إنت بتقوله للبحر.</p></div>
+      <div class="card"><h3>الرمل</h3><p>الرمل المبلول بيحفظ الخط بسرعة، والرمل الناشف بيمسحه الهوا. هنا بنكتب على المبلول عشان يفضل شوية.</p></div>
+    </div>
+  </section>
+  <section id="s-log">
+    <h1>السجل</h1>
+    <p class="lead">كل خط بترسمه وكل خط بيمسحه الموج بيتكتب هنا بالوقت. العدّاد لازم يطابق اللي على الرمل فعلاً.</p>
+    <p class="muted" id="logCount">سطور السجل: 0</p>
+    <ul class="list" id="logList"><li class="muted" id="logEmpty">لسه ما رسمتش حاجة.</li></ul>
+    <div class="row"><button class="act" id="btnWipe">امسح السجل</button></div>
+  </section>
+  <section id="s-about">
+    <h1>عن الموقع</h1>
+    <p class="lead">الموقع ده HTML و CSS و JavaScript بس، من غير مكتبات ومن غير صور. السما والنجوم والقمر والبحر والرمل كله مرسوم على canvas.</p>
+    <p class="muted">عمل: Eng Amer Karim.</p>
+    <div class="cards">
+      <div class="card"><h3>ليه رمل؟</h3><p>لأن أصدق حاجة بتكتبها هي اللي بتتمسح بعدها بشوية، وبتبقى عايشة في دماغك أكتر.</p></div>
+      <div class="card"><h3>إزاي بيشتغل</h3><p>كل خط عبارة عن نقاط بتتسجل بإحداثيات نسبية. الموج بيدّي كل خط جرعة مسح، ولما الخط يخلص بيتشال من القايمة والسجل بيسجل ده.</p></div>
+      <div class="card"><h3>الأرقام</h3><p>عدّاد الخطوط وعدّاد اللي اتمسح والسجل بيقروا من نفس القايمة اللي بترسم الرمل.</p></div>
+    </div>
+    <footer>Eng Amer Karim — رمل. اتعمل بإيد، من غير صور ولا قوالب.</footer>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var strokes=[], erased=0, waveNo=1, log=[], soundOn=false, drawing=null;
+  var AC=null, master=null, surf=null;
+  var cv=$('scene'), S=cv.getContext('2d'), t=0, stars=[], glit=[];
+  var waveT=0, waveActive=0;
+
+  function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1600);}
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+  function addLog(txt){log.push({at:clock(),txt:txt});renderLog();}
+
+  function resize(){
+    var w=cv.clientWidth||1040;
+    var h=Math.max(340,Math.min(560,Math.round(w*0.5)));
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    S.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    stars=[];
+    for(var i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random()*0.36,s:0.6+Math.random()*1.3,ph:Math.random()*6.28});
+    glit=[];
+    for(var j=0;j<40;j++)glit.push({x:Math.random(),y:Math.random(),ph:Math.random()*6.28,o:0.2+Math.random()*0.6});
+  }
+
+  function geo(){
+    var W=cv._w,H=cv._h;
+    return {W:W,H:H,horizon:H*0.40,shore:H*0.70,sandTop:H*0.735,sandBot:H*0.965};
+  }
+
+  function draw(){
+    var G=geo(), W=G.W, H=G.H; t+=0.016;
+
+    /* sky */
+    var sky=S.createLinearGradient(0,0,0,G.horizon);
+    sky.addColorStop(0,'#050912');sky.addColorStop(0.55,'#0b1524');sky.addColorStop(1,'#16304a');
+    S.fillStyle=sky;S.fillRect(0,0,W,G.horizon);
+
+    /* stars */
+    stars.forEach(function(st){
+      var a=0.35+0.45*Math.abs(Math.sin(t*0.9+st.ph));
+      S.fillStyle='rgba(255,250,235,'+(a*0.9).toFixed(3)+')';
+      S.beginPath();S.arc(st.x*W,st.y*H,st.s,0,6.284);S.fill();
+    });
+
+    /* moon */
+    var mx=W*0.78, my=H*0.13, mr=Math.max(16,W*0.035);
+    var mg=S.createRadialGradient(mx,my,mr*0.6,mx,my,mr*5);
+    mg.addColorStop(0,'rgba(255,250,225,.30)');
+    mg.addColorStop(0.35,'rgba(230,240,255,.10)');
+    mg.addColorStop(1,'rgba(230,240,255,0)');
+    S.fillStyle=mg;S.beginPath();S.arc(mx,my,mr*5,0,6.284);S.fill();
+    var mb=S.createRadialGradient(mx-mr*0.3,my-mr*0.3,mr*0.2,mx,my,mr);
+    mb.addColorStop(0,'#fffdf2');mb.addColorStop(0.75,'#efe9d6');mb.addColorStop(1,'#d8d2bd');
+    S.fillStyle=mb;S.beginPath();S.arc(mx,my,mr,0,6.284);S.fill();
+    /* a couple of craters */
+    S.fillStyle='rgba(190,184,166,.55)';
+    S.beginPath();S.arc(mx-mr*0.25,my+mr*0.18,mr*0.16,0,6.284);S.fill();
+    S.beginPath();S.arc(mx+mr*0.28,my-mr*0.22,mr*0.11,0,6.284);S.fill();
+
+    /* sea */
+    var sea=S.createLinearGradient(0,G.horizon,0,G.shore);
+    sea.addColorStop(0,'#0d2233');sea.addColorStop(0.5,'#10354d');sea.addColorStop(1,'#16455f');
+    S.fillStyle=sea;S.fillRect(0,G.horizon,W,G.shore-G.horizon);
+
+    /* moon glitter path on the water */
+    glit.forEach(function(g){
+      var gy=G.horizon+(G.shore-G.horizon)*g.y;
+      var spread=W*0.03+ (gy-G.horizon)*0.55;
+      var gx=mx+Math.sin(t*0.9+g.ph)*spread*0.5 + (g.x-0.5)*spread;
+      var a=g.o*(0.35+0.45*Math.abs(Math.sin(t*1.6+g.ph)));
+      S.fillStyle='rgba(240,246,255,'+(a*0.75).toFixed(3)+')';
+      S.fillRect(gx,gy,Math.max(2,W*0.006),1.6);
+    });
+
+    /* wave bands moving toward the shore */
+    for(var b=0;b<7;b++){
+      var ph=(t*0.25+b*0.16)%1;
+      var by=G.horizon+(G.shore-G.horizon)*(0.15+ph*0.9);
+      var alpha=0.10+ph*0.16;
+      S.strokeStyle='rgba(214,236,250,'+alpha.toFixed(3)+')';
+      S.lineWidth=1.2+ph*2.4;
+      S.beginPath();
+      for(var x=0;x<=W;x+=W/12){
+        var yy=by+Math.sin((x/W)*7+t*1.2+b)*2.2;
+        if(x===0)S.moveTo(x,yy);else S.lineTo(x,yy);
+      }
+      S.stroke();
+    }
+
+    /* foam line at the shore, with the wave running in and out */
+    var foamY=G.shore + Math.sin(t*0.55)*H*0.012 + waveActive*H*0.03;
+    S.strokeStyle='rgba(238,247,252,.85)';S.lineWidth=Math.max(2,W*0.004);
+    S.beginPath();
+    for(var fx=0;fx<=W;fx+=W/16){
+      var fy=foamY+Math.sin((fx/W)*9+t*1.4)*2.6;
+      if(fx===0)S.moveTo(fx,fy);else S.lineTo(fx,fy);
+    }
+    S.stroke();
+    var foam=S.createLinearGradient(0,foamY-H*0.02,0,foamY+H*0.04);
+    foam.addColorStop(0,'rgba(230,245,252,0)');
+    foam.addColorStop(0.5,'rgba(230,245,252,.22)');
+    foam.addColorStop(1,'rgba(230,245,252,0)');
+    S.fillStyle=foam;S.fillRect(0,foamY-H*0.02,W,H*0.06);
+
+    /* sand */
+    var sd=S.createLinearGradient(0,G.sandTop,0,H);
+    sd.addColorStop(0,'#6d5a41');sd.addColorStop(0.25,'#8a7355');sd.addColorStop(1,'#b39a76');
+    S.fillStyle=sd;S.fillRect(0,G.sandTop,W,H-G.sandTop);
+    /* wet band just above the sand top */
+    var wet=S.createLinearGradient(0,G.sandTop,0,G.sandTop+H*0.05);
+    wet.addColorStop(0,'rgba(30,40,48,.55)');wet.addColorStop(1,'rgba(30,40,48,0)');
+    S.fillStyle=wet;S.fillRect(0,G.sandTop,W,H*0.05);
+    /* sand grain texture */
+    S.fillStyle='rgba(255,240,210,.05)';
+    for(var d=0;d<220;d++){
+      var dx=(d*173.3)%W, dy=G.sandTop+((d*97.7)%(H-G.sandTop));
+      S.fillRect(dx,dy,1.6,1.2);
+    }
+
+    /* the drawn strokes */
+    strokes.forEach(function(st){
+      var k=Math.max(0,1-st.erode);
+      S.save();
+      S.lineCap='round';S.lineJoin='round';
+      /* groove */
+      S.strokeStyle='rgba(52,38,24,'+(0.55*k).toFixed(3)+')';
+      S.lineWidth=Math.max(3,W*0.006);
+      S.beginPath();
+      st.pts.forEach(function(p,i){
+        var px=p.x*W, py=p.y*H;
+        if(i===0)S.moveTo(px,py);else S.lineTo(px,py);
+      });
+      S.stroke();
+      /* raised edge */
+      S.strokeStyle='rgba(255,236,200,'+(0.30*k).toFixed(3)+')';
+      S.lineWidth=Math.max(1.2,W*0.002);
+      S.beginPath();
+      st.pts.forEach(function(p,i){
+        var px=p.x*W, py=p.y*H-1.6;
+        if(i===0)S.moveTo(px,py);else S.lineTo(px,py);
+      });
+      S.stroke();
+      S.restore();
+    });
+
+    /* a small wave wash overlay while a wave is running */
+    if(waveActive>0){
+      S.fillStyle='rgba(220,240,250,'+(0.10*waveActive).toFixed(3)+')';
+      S.fillRect(0,G.sandTop,W,(G.sandBot-G.sandTop)*waveActive);
+    }
+
+    /* automatic wave every so often */
+    waveT+=0.016;
+    if(waveT>9){ waveT=0; doWave(true); }
+
+    requestAnimationFrame(draw);
+  }
+
+  /* ---------- numbers ---------- */
+  function updateCounts(){
+    $('hudStrokes').textContent='خطوط على الرمل: '+strokes.length;
+    $('hudErased').textContent='اتمسح: '+erased;
+    $('hudWave').textContent='الموجة: '+waveNo;
+    $('logCount').textContent='سطور السجل: '+log.length;
+  }
+
+  function renderLog(){
+    var ul=$('logList'); ul.innerHTML='';
+    if(!log.length){
+      var li=document.createElement('li');li.className='muted';li.textContent='لسه ما رسمتش حاجة.';ul.appendChild(li);
+    }else{
+      log.slice().reverse().forEach(function(e){
+        var li=document.createElement('li');
+        var a=document.createElement('span');a.className='t';a.textContent=e.at;
+        var b=document.createElement('span');b.textContent=e.txt;
+        li.appendChild(a);li.appendChild(b);ul.appendChild(li);
+      });
+    }
+    updateCounts();
+  }
+
+  /* ---------- waves ---------- */
+  function doWave(auto){
+    waveNo++;
+    waveActive=1;
+    var before=strokes.length;
+    var gone=0;
+    for(var i=strokes.length-1;i>=0;i--){
+      strokes[i].erode+=0.34;
+      if(strokes[i].erode>=1){ strokes.splice(i,1); gone++; erased++; }
+    }
+    addLog('موجة '+waveNo+(gone?(' — مسحت '+gone+' خط'):' — عدّت على الرمل'));
+    updateCounts();
+    setTimeout(function(){ waveActive=0; },1400);
+    if(gone)toast('الموج مسح '+gone+' خط');
+    washSound();
+  }
+
+  /* ---------- drawing on the sand ---------- */
+  function inSand(x,y){
+    var G=geo();
+    return y>G.sandTop+2 && y<G.sandBot;
+  }
+  function local(ev){
+    var r=cv.getBoundingClientRect();
+    return {x:(ev.clientX-r.left)*(cv._w/r.width), y:(ev.clientY-r.top)*(cv._h/r.height)};
+  }
+
+  cv.addEventListener('pointerdown',function(ev){
+    var p=local(ev);
+    if(!inSand(p.x,p.y))return;
+    drawing={pts:[{x:p.x/cv._w,y:p.y/cv._h}],erode:0};
+    try{cv.setPointerCapture(ev.pointerId);}catch(e){}
+    ev.preventDefault();
+  });
+  cv.addEventListener('pointermove',function(ev){
+    if(!drawing)return;
+    var p=local(ev);
+    var G=geo();
+    var y=Math.max(G.sandTop+2,Math.min(G.sandBot,p.y));
+    var last=drawing.pts[drawing.pts.length-1];
+    if(Math.abs(p.x/cv._w-last.x)*cv._w + Math.abs(y/cv._h-last.y)*cv._h > 3){
+      drawing.pts.push({x:p.x/cv._w,y:y/cv._h});
+    }
+    ev.preventDefault();
+  });
+  function endStroke(){
+    if(!drawing)return;
+    if(drawing.pts.length>=2){
+      strokes.push(drawing);
+      addLog('خط '+strokes.length);
+      updateCounts();
+      sandSound();
+    }
+    drawing=null;
+  }
+  cv.addEventListener('pointerup',endStroke);
+  cv.addEventListener('pointercancel',endStroke);
+  cv.addEventListener('pointerleave',endStroke);
+
+  /* ---------- sound ---------- */
+  function ensureAudio(){
+    if(AC)return true;
+    var C=window.AudioContext||window.webkitAudioContext; if(!C)return false;
+    AC=new C(); master=AC.createGain(); master.gain.value=0.4; master.connect(AC.destination); return true;
+  }
+  function sandSound(){
+    if(!soundOn||!ensureAudio())return;
+    var now=AC.currentTime, buf=AC.createBuffer(1,AC.sampleRate*0.12,AC.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3); }
+    var src=AC.createBufferSource(); src.buffer=buf;
+    var g=AC.createGain(); g.gain.value=0.18;
+    var f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=1800;
+    src.connect(f);f.connect(g);g.connect(master);src.start(now);
+  }
+  function washSound(){
+    if(!soundOn||!ensureAudio())return;
+    var now=AC.currentTime, buf=AC.createBuffer(1,AC.sampleRate*0.9,AC.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++){
+      var k=i/d.length;
+      d[i]=(Math.random()*2-1)*Math.sin(Math.PI*k)*0.5;
+    }
+    var src=AC.createBufferSource(); src.buffer=buf;
+    var g=AC.createGain(); g.gain.value=0.22;
+    var f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900;
+    src.connect(f);f.connect(g);g.connect(master);src.start(now);
+  }
+  function startSurf(){
+    if(!soundOn||!ensureAudio()||surf)return;
+    var buf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++){ d[i]=(Math.random()*2-1)*0.35; }
+    var src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
+    var f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=520;
+    var g=AC.createGain(); g.gain.value=0;
+    g.gain.linearRampToValueAtTime(0.05,AC.currentTime+1.5);
+    src.connect(f);f.connect(g);g.connect(master);src.start();
+    surf={src:src,g:g};
+  }
+  function stopSurf(){ if(!surf)return; try{surf.src.stop();}catch(e){} surf=null; }
+
+  /* ---------- wiring ---------- */
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('section').forEach(function(s){s.classList.remove('on');});
+      b.classList.add('on');
+      var el=$(b.getAttribute('data-go')); if(el)el.classList.add('on');
+    });
+  });
+  $('btnWash').addEventListener('click',function(){ waveT=0; doWave(false); });
+  $('btnClear').addEventListener('click',function(){
+    var n=strokes.length; strokes=[]; erased+=n;
+    addLog('مسحت الرمل بإيدي ('+n+' خط)');
+    updateCounts(); toast('الرمل رجع فاضي');
+  });
+  $('btnWipe').addEventListener('click',function(){ log=[]; renderLog(); toast('السجل اتمسح'); });
+  $('btnSound').addEventListener('click',function(){
+    soundOn=!soundOn;
+    if(soundOn){ensureAudio();startSurf();this.textContent='اقفل الصوت';toast('الصوت شغّال');}
+    else{stopSurf();this.textContent='شغّل الصوت';toast('الصوت وقف');}
+  });
+
+  renderLog(); resize();
+  window.addEventListener('resize',resize);
+  draw();
+
+  window.__raml={
+    state:function(){
+      var num=function(id){return +((($(id).textContent.match(/\d+/)||['0'])[0]));};
+      return {
+        strokes:strokes.length, hudStrokes:num('hudStrokes'),
+        erased:erased, hudErased:num('hudErased'),
+        wave:waveNo, hudWave:num('hudWave'),
+        logRows:$('logList').querySelectorAll('li').length,
+        logCount:num('logCount'), logEntries:log.length,
+        drawing:!!drawing
+      };
+    },
+    wave:function(){ waveT=0; doWave(false); }
+  };
+})();
+
+</script>
+</body>
+</html>
