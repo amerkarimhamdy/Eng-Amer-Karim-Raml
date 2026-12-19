@@ -182,6 +182,19 @@
       S.fillRect(gx,gy,Math.max(2,W*0.006),1.6);
     });
 
+    /* moon path on the water: a soft column of light */
+    var col=S.createLinearGradient(0,G.horizon,0,G.shore);
+    col.addColorStop(0,'rgba(232,240,252,.30)');
+    col.addColorStop(0.5,'rgba(232,240,252,.12)');
+    col.addColorStop(1,'rgba(232,240,252,0)');
+    S.fillStyle=col;
+    S.beginPath();
+    S.moveTo(mx-W*0.012,G.horizon);
+    S.lineTo(mx+W*0.012,G.horizon);
+    S.lineTo(mx+W*0.075,G.shore);
+    S.lineTo(mx-W*0.075,G.shore);
+    S.closePath();S.fill();
+
     /* wave bands moving toward the shore */
     for(var b=0;b<7;b++){
       var ph=(t*0.25+b*0.16)%1;
@@ -190,8 +203,8 @@
       S.strokeStyle='rgba(214,236,250,'+alpha.toFixed(3)+')';
       S.lineWidth=1.2+ph*2.4;
       S.beginPath();
-      for(var x=0;x<=W;x+=W/12){
-        var yy=by+Math.sin((x/W)*7+t*1.2+b)*2.2;
+      for(var x=0;x<=W;x+=W/24){
+        var yy=by+Math.sin((x/W)*5+t*1.1+b)*3.2+Math.sin((x/W)*11+t*1.9+b)*1.1;
         if(x===0)S.moveTo(x,yy);else S.lineTo(x,yy);
       }
       S.stroke();
@@ -199,27 +212,43 @@
 
     /* foam line at the shore, with the wave running in and out */
     var foamY=G.shore + Math.sin(t*0.55)*H*0.012 + waveActive*H*0.03;
-    S.strokeStyle='rgba(238,247,252,.85)';S.lineWidth=Math.max(2,W*0.004);
-    S.beginPath();
-    for(var fx=0;fx<=W;fx+=W/16){
-      var fy=foamY+Math.sin((fx/W)*9+t*1.4)*2.6;
-      if(fx===0)S.moveTo(fx,fy);else S.lineTo(fx,fy);
+    /* soft wash behind the foam */
+    var wash=S.createLinearGradient(0,foamY-H*0.03,0,foamY+H*0.03);
+    wash.addColorStop(0,'rgba(226,242,250,0)');
+    wash.addColorStop(0.55,'rgba(226,242,250,.20)');
+    wash.addColorStop(1,'rgba(226,242,250,0)');
+    S.fillStyle=wash;S.fillRect(0,foamY-H*0.03,W,H*0.06);
+    /* broken foam: short arcs instead of one bright line */
+    for(var fk=0;fk<16;fk++){
+      var fx0=W*(fk/16), fw=W/16;
+      var fA=0.22+0.30*Math.abs(Math.sin(t*0.9+fk*1.7));
+      var fyy=foamY+Math.sin((fk/16)*9+t*1.4)*2.8;
+      S.strokeStyle='rgba(240,250,255,'+fA.toFixed(3)+')';
+      S.lineWidth=Math.max(1.2,W*0.0022);
+      S.beginPath();
+      S.moveTo(fx0+fw*0.08,fyy);
+      S.quadraticCurveTo(fx0+fw*0.5, fyy+Math.sin(t+fk)*2.4, fx0+fw*0.92, fyy);
+      S.stroke();
     }
-    S.stroke();
-    var foam=S.createLinearGradient(0,foamY-H*0.02,0,foamY+H*0.04);
-    foam.addColorStop(0,'rgba(230,245,252,0)');
-    foam.addColorStop(0.5,'rgba(230,245,252,.22)');
-    foam.addColorStop(1,'rgba(230,245,252,0)');
-    S.fillStyle=foam;S.fillRect(0,foamY-H*0.02,W,H*0.06);
 
     /* sand */
     var sd=S.createLinearGradient(0,G.sandTop,0,H);
     sd.addColorStop(0,'#6d5a41');sd.addColorStop(0.25,'#8a7355');sd.addColorStop(1,'#b39a76');
     S.fillStyle=sd;S.fillRect(0,G.sandTop,W,H-G.sandTop);
-    /* wet band just above the sand top */
-    var wet=S.createLinearGradient(0,G.sandTop,0,G.sandTop+H*0.05);
-    wet.addColorStop(0,'rgba(30,40,48,.55)');wet.addColorStop(1,'rgba(30,40,48,0)');
-    S.fillStyle=wet;S.fillRect(0,G.sandTop,W,H*0.05);
+    /* wet band just above the sand top, with a sheen */
+    var wet=S.createLinearGradient(0,G.sandTop,0,G.sandTop+H*0.09);
+    wet.addColorStop(0,'rgba(26,36,44,.62)');
+    wet.addColorStop(0.45,'rgba(34,46,56,.30)');
+    wet.addColorStop(1,'rgba(34,46,56,0)');
+    S.fillStyle=wet;S.fillRect(0,G.sandTop,W,H*0.09);
+    var sheen=S.createLinearGradient(0,G.sandTop,0,G.sandTop+H*0.035);
+    sheen.addColorStop(0,'rgba(220,238,248,.20)');
+    sheen.addColorStop(1,'rgba(220,238,248,0)');
+    S.fillStyle=sheen;S.fillRect(0,G.sandTop,W,H*0.035);
+    /* darker sand at the very bottom (closer to the camera) */
+    var deep=S.createLinearGradient(0,G.sandBot-H*0.12,0,H);
+    deep.addColorStop(0,'rgba(30,22,12,0)');deep.addColorStop(1,'rgba(30,22,12,.45)');
+    S.fillStyle=deep;S.fillRect(0,G.sandBot-H*0.12,W,H-(G.sandBot-H*0.12));
     /* sand grain texture */
     S.fillStyle='rgba(255,240,210,.05)';
     for(var d=0;d<220;d++){
